@@ -172,7 +172,15 @@ class ReadPageTool extends BaseBrowserToolExecutor {
 
       // Fallback path: try get_interactive_elements once
       try {
-        await this.injectContentScript(tab.id, ['inject-scripts/interactive-elements-helper.js']);
+        await this.injectContentScript(
+          tab.id,
+          ['inject-scripts/interactive-elements-helper.js'],
+          false,
+          'ISOLATED',
+          false,
+          undefined,
+          `${TOOL_NAMES.BROWSER.GET_INTERACTIVE_ELEMENTS}_ping`,
+        );
         const fallback = await this.sendMessageToTab(tab.id, {
           action: TOOL_MESSAGE_TYPES.GET_INTERACTIVE_ELEMENTS,
           includeCoordinates: true,
