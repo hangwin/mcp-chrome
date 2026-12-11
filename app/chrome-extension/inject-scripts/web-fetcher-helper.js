@@ -2786,13 +2786,9 @@ if (window.__WEB_FETCHER_HELPER_INITIALIZED__) {
           error: `Failed to extract text content: ${error.message}`,
         });
       }
-
-      return true; // Async response
     }
 
-    // Interactive elements feature has been removed
-
-    return true; // Async response
+    return false;
   });
 
   /**

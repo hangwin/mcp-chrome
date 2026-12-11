@@ -21,6 +21,7 @@ export abstract class BaseBrowserToolExecutor implements ToolExecutor {
     world: 'MAIN' | 'ISOLATED' = 'ISOLATED',
     allFrames: boolean = false,
     frameIds?: number[],
+    pingAction = `${this.name}_ping`,
   ): Promise<void> {
     console.log(`Injecting ${files.join(', ')} into tab ${tabId}`);
 
@@ -29,15 +30,11 @@ export abstract class BaseBrowserToolExecutor implements ToolExecutor {
       const pingFrameId = frameIds?.[0];
       const response = await Promise.race([
         typeof pingFrameId === 'number'
-          ? chrome.tabs.sendMessage(
-              tabId,
-              { action: `${this.name}_ping` },
-              { frameId: pingFrameId },
-            )
-          : chrome.tabs.sendMessage(tabId, { action: `${this.name}_ping` }),
+          ? chrome.tabs.sendMessage(tabId, { action: pingAction }, { frameId: pingFrameId })
+          : chrome.tabs.sendMessage(tabId, { action: pingAction }),
         new Promise((_, reject) =>
           setTimeout(
-            () => reject(new Error(`${this.name} Ping action to tab ${tabId} timed out`)),
+            () => reject(new Error(`Ping action '${pingAction}' to tab ${tabId} timed out`)),
             PING_TIMEOUT_MS,
           ),
         ),
@@ -45,7 +42,7 @@ export abstract class BaseBrowserToolExecutor implements ToolExecutor {
 
       if (response && response.status === 'pong') {
         console.log(
-          `pong received for action '${this.name}' in tab ${tabId}. Assuming script is active.`,
+          `pong received for action '${pingAction}' in tab ${tabId}. Assuming script is active.`,
         );
         return;
       } else {
